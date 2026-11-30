@@ -31,15 +31,15 @@
           <article class="project-entry{% if has_media %} project-entry--media{% endif %}"
                    data-categories="{{ tag_list }} {{ project.category }}">
             <div class="project-entry__date mono">
-              <time datetime="{{ project.date | date: '%Y-%m-%d' }}">{{ project.date | date: "%Y · %m" }}</time>
+              <time datetime="{{ project.date | date: '%Y-%m-%d' }}">{{ project.date | date: "%B %Y" }}</time>
             </div>
 
             <div class="project-entry__card">
               <div class="project-entry__main">
                 <div class="project-entry__header">
                   <h3 class="project-entry__title">
-                    {% if project.repo %}
-                      <a href="{{ project.repo }}" target="_blank" rel="noopener">{{ project.title }}</a>
+                    {% if project.repo or project.link %}
+                      <a href="{{ project.link | default: project.repo }}" target="_blank" rel="noopener">{{ project.title }}</a>
                     {% else %}
                       {{ project.title }}
                     {% endif %}
@@ -54,6 +54,12 @@
                       <button type="button" class="action-chip" data-lightbox-src="{{ project.image_lightbox | relative_url }}" data-lightbox-caption="{{ project.title }}: {{ project.image_lightbox_label | default: 'Diagram' }}">
                         {{ project.image_lightbox_label | default: "Inspect image" }}
                       </button>
+                    {% endif %}
+                    {% if project.link %}
+                      <a class="action-chip action-chip--accent" href="{{ project.link }}" target="_blank" rel="noopener">{{ project.link_label | default: "Live site" }} ↗</a>
+                    {% endif %}
+                    {% if project.demo_anchor %}
+                      <a class="action-chip action-chip--accent" href="{{ project.demo_anchor }}">{{ project.demo_label | default: "See demo" }} ↓</a>
                     {% endif %}
                     {% if project.repo %}
                       <a class="action-chip" href="{{ project.repo }}" target="_blank" rel="noopener">GitHub ↗</a>
@@ -121,7 +127,7 @@
         {% endfor %}
       </div>
 
-      <a href="https://github.com/michael-kato?tab=repositories" target="_blank" rel="noopener" class="directory-row">
+      <a href="https://github.com/michael-kato?tab=repositories" target="_blank" rel="noopener" class="directory-row directory-row--cta">
         <span class="mono directory-row__label">GitHub</span>
         <span class="directory-row__body">
           <strong>All public repositories</strong>
@@ -482,7 +488,7 @@
             </div>
 
             <!-- Interactive Showcase of Michael's ACTUAL Maya MeshOptimizer Tool -->
-            <div class="mesh-showcase" data-mesh-showcase>
+            <div class="mesh-showcase" id="mesh-optimizer-demo" data-mesh-showcase>
               <div class="mesh-showcase__head">
                 <div>
                   <span class="mono mesh-showcase__eyebrow">Maya Tool Demo</span>
