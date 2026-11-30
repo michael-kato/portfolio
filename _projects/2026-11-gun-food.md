@@ -25,5 +25,5 @@ stack:
   - Python
   - Procedural Materials
   - Synthetic Data
-summary: "Parametric firearm cartridge models for Blender, built to SAAMI dimensions and tolerances for synthetic training data (casing and caliber recognition). Every copy in a scene is a seeded sample inside the manufacturing tolerances, with its own maker, headstamp, case metal, wear, and fired condition, and carries those values as custom properties to use as labels. It ships as a Blender add-on with a sidebar panel for placing, re-rolling, and overriding specs."
+summary: "Common firearm cartridge models for Blender, parametrically built using real-world specs and tolerances, for synthetic training data (casing and caliber recognition). New cartridges can be easily added by building a new spec sheet and regenerating the Blender scene. You get several different material finishes, wear patterns, and factory new and fired variants."
 ---

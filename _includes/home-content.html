@@ -148,7 +148,6 @@
           <span class="section-count mono">2014 - 2023</span>
         </div>
         <p class="section-lede">
-          Most of my professional work is behind NDAs or lived inside internal pipelines, so here is a breakdown of what I actually worked on at Meta, Apple, and Sledgehammer Games.
         </p>
       </div>
 
@@ -161,9 +160,10 @@
             <p class="studio-product">Horizon Worlds (VR)</p>
             <p class="studio-role">Senior Technical Artist (IC5)</p>
             <ul class="studio-badges mono">
+              <li>Unity</li>
+              <li>C#</li>
+              <li>SQL</li>
               <li>300k MAU</li>
-              <li>Unity · C#</li>
-              <li>SQL · Perfetto</li>
             </ul>
           </aside>
 
@@ -183,7 +183,7 @@
                 <g font-family="IBM Plex Mono, monospace" font-size="10.5">
                   <rect x="8" y="24" width="136" height="66" rx="4" fill="#14161b" stroke="#2d323e"/>
                   <text x="76" y="48" text-anchor="middle" fill="#8b909c">01 · INPUT</text>
-                  <text x="76" y="69" text-anchor="middle" fill="#f4f5f7" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="500">PR / Weekly Build</text>
+                  <text x="76" y="69" text-anchor="middle" fill="#f4f5f7" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="500">CI/CD</text>
 
                   <line x1="144" y1="57" x2="174" y2="57" stroke="#5b6170" stroke-width="1.4" marker-end="url(#arr-meta)"/>
 
@@ -217,10 +217,10 @@
               <div class="impact-card">
                 <h4>Code Contributions</h4>
                 <p>
-                  I contributed directly to the Horizon Worlds Unity C# codebase with performance fixes and instrumentation. I tracked down and patched dozens of wasteful memory allocations that were causing garbage collection spikes and memory fragmentation (which often led to OOM crashes on Quest).
+                  I contributed directly to the Horizon Worlds Unity C# codebase with performance fixes and instrumentation. I tracked down and patched dozens of wasteful memory allocations that were causing garbage collection spikes and memory fragmentation which often led to OOM crashes on Quest headsets.
                 </p>
                 <p>
-                  I also swept through hundreds of C# files to batch or cache Unity native calls and clean up wasteful work in avatars, particles, navigation portals, collision, and game script. Whenever a ship-blocking regression showed up, I handled it full cycle: profiling, narrowing down the likely culprit with internal tools, and either reverting, disabling, or rate-limiting the change or working with the owner to fix it.
+                  I also swept through hundreds of C# files to batch or cache Unity native calls and clean up wasteful work in avatars, particles, navigation portals, collision, and game script. I helped fix many ship blocking regressions through profiling, narrowing down the likely culprit with internal tools, and either reverting, disabling, or rate-limiting the change.
                 </p>
               </div>
 
@@ -240,7 +240,7 @@
                   Horizon Worlds collected a huge amount of data from automation, developer testing, and live users, and when I first started much of it wasn't being surfaced anywhere. I built a bunch of SQL dashboards so anyone on the team could actually see performance trends.
                 </p>
                 <p>
-                  People could slice data by world, player count, hardware SKU, game version, or time of day. I set up separate dashboards for automation runs, general perf queries, and specialized "hitch" (CPU bubble) trackers, plus automated email alerts when a regression popped up. It made it much easier for teams to prioritize optimization work and prove whether a fix actually helped.
+                  People could slice data by world, player count, hardware SKU, game version, or time of day. I set up separate dashboards for automation runs, general perf queries, and specialized "hitch" (CPU bubble) trackers, plus automated email alerts when a regression popped up. It made it much easier for teams to prioritize optimization work and prove whether a fix actually helped, or if a new feature hurt.
                 </p>
               </div>
             </div>
@@ -350,15 +350,17 @@
             <p class="studio-product">Apple Vision Pro (Synthetic Data)</p>
             <p class="studio-role">Technical Artist</p>
             <ul class="studio-badges mono">
-              <li>Python · Maya</li>
-              <li>AWS · Perforce</li>
-              <li>Deadline Farm</li>
+              <li>Python</li>
+              <li>Maya</li>
+              <li>Perforce</li>
+              <li>AWS</li>
+              <li>Outsourcing</li>
             </ul>
           </aside>
 
           <div class="studio-body">
             <p class="studio-summary">
-              At Apple I built pipeline features and tools for a fast-moving synthetic data team that rendered photoreal video of everyday environments to help train the Apple Vision Pro headset tracking system.
+              At Apple I built pipeline features and tools for a fast and scrappy synthetic data team that rendered photoreal video of everyday environments to help train the Apple Vision Pro headset tracking system.
             </p>
 
             <!-- Custom SVG Pipeline Diagram: Apple Synthetic Data -->
@@ -409,17 +411,17 @@
                   To support a high-volume outsourcing operation, I built an automated pipeline for both sending our tools out to vendors and bringing completed assets back into our Perforce depot.
                 </p>
                 <p>
-                  On the delivery side it packaged up all Python dependencies in-place, bundled metadata file references, zipped the environment, pushed it to AWS, and emailed confirmation to the vendor. On ingestion it pulled finished assets into Perforce, ran our QA checks automatically, and pinged artists when new assets were ready for manual review, cutting out a lot of manual handoff errors.
+                  On the delivery side it packaged up all Python dependencies in-place, bundled metadata file references, zipped the environment, pushed it to AWS, and emailed confirmation to the vendor. On ingestion it pulled finished assets into Perforce, ran our QA checks automatically, and pinged artists when new assets were ready for manual review, cutting out a lot of repetitive handoff work.
                 </p>
               </div>
 
               <div class="impact-card">
                 <h4>Asset Validation QA Tools</h4>
                 <p>
-                  We were processing thousands of 3D models from both internal teams and external vendors, and asset quality issues kept causing pipeline failures that wasted render farm time and artist hours.
+                  We were processing thousands of 3D models from both internal teams and external vendors, and manual artist review of assets was not sufficient to catch all errors on top of being a waste of artist talent.
                 </p>
                 <p>
-                  Together with the TA team, we built Python validation tools in Maya that checked for common import problems like abnormal scale, missing textures, and bad material settings. It also generated thumbnail images automatically for the asset browser and automated LOD prep across Maya scenes so things stayed consistent.
+                  Together with the TA team, we built Python validation tools in Maya that checked for common import problems like abnormal scale, missing textures, and bad material settings. I went a step further and generated thumbnail images automatically for the asset browser and automated LOD generation for all assets using only Maya and Python.
                 </p>
               </div>
 
@@ -444,35 +446,38 @@
             <p class="studio-product">Call of Duty: WWII, AW, Cold War</p>
             <p class="studio-role">QA → Assoc. TA → Technical Artist</p>
             <ul class="studio-badges mono">
-              <li>60 fps Console</li>
-              <li>Python · MEL · C++</li>
+              <li>Python</li>
+              <li>MEL</li>
+              <li>C++</li>
+              <li>C#</li>
+              <li>JavaScript</li>
               <li>300+ Devs Supported</li>
             </ul>
           </aside>
 
           <div class="studio-body">
             <p class="studio-summary">
-              I started at Sledgehammer in QA, moved into a VFX technical artist role building destructible and dynamic props (integrating VFX, audio, physics, collision, rigging, and scripting across hundreds of props), and eventually shifted over to focus on performance optimization, tools, and pipeline work supporting over 300 developers.
+              I started at Sledgehammer in QA, moved into a VFX technical artist role building destructible and dynamic props, and eventually shifted over to focus on performance optimization, tools, and pipeline work supporting our ~300 person studio and several support studios.
             </p>
 
             <div class="impact-grid">
               <div class="impact-card">
                 <h4>Performance Ownership</h4>
                 <p>
-                  For <em>Call of Duty: WWII</em>, I was the main performance stakeholder keeping 60fps across the singleplayer campaign, zombies mode, hub world, and several multiplayer maps on console.
+                  For <em>Call of Duty: WWII</em>, I was a primary performance stakeholder upholding 60fps across the singleplayer campaign, zombies mode, hub world, and several multiplayer maps.
                 </p>
                 <p>
-                  I ran weekly perf reviews with art and design leads across environment, lighting, VFX, and design, and learned enough of each team's toolchain to either fix issues myself or give specific recommendations. Common fixes were adding occluders, dialing back VFX physics, reducing dynamic light counts and radii, adding LODs, culling character bones, or tweaking rendering flags in game script. I also caught a cross-studio team falling behind on their level early enough to escalate to production and get help in place before ship.
+                  I ran weekly perf reviews with art and design leads across environment, lighting, VFX, and design, and learned enough of each team's toolchain to either fix issues myself or give specific recommendations. Common fixes were adding occluders, dialing back VFX physics/particle counts, reducing dynamic light counts and radii, adding LODs, culling character bones, or tweaking rendering flags in game script for specific scenes. I also caught a cross-studio team falling behind on their level early enough to escalate to production and get help in place before ship.
                 </p>
               </div>
 
               <div class="impact-card">
                 <h4>LOD Generation Pipeline</h4>
                 <p>
-                  I partnered with Activision's central technology group to integrate a proprietary LOD generation algorithm into Sledgehammer's asset pipeline, replacing hand-authored LODs across nearly every environment prop, vehicle, character, and weapon in <em>Call of Duty: WWII</em>.
+                  I partnered with Activision's central technology group to integrate a proprietary LOD generation algorithm into Sledgehammer's asset pipeline, replacing hand-authored LODs in basically every 3D asset in <em>Call of Duty: WWII</em>.
                 </p>
                 <p>
-                  We set up presets tuned for hard surface, organic, and foliage meshes, and it worked well enough that I was able to add and tune LODs for most of a full Call of Duty title pretty much on my own. I also extended it into a Maya tool that atlased textures for ultra-cheap final LODs, combining decimation, custom skinning tools, and Python automation.
+                  I set up presets for hard surface, organic, and foliage meshes, and it worked well enough that I was able to add and tune LODs for most of a full Call of Duty title. I also extended it into a Maya tool that atlased textures for ultra-cheap final character LODs, fully rigged, skinned, and shippable.
                 </p>
               </div>
 
@@ -625,10 +630,10 @@
           <h3 class="mono">Pipelines &amp; Other</h3>
           <ul>
             <li>Perforce, Git, Mercurial</li>
-            <li>Automated Perf Testing &amp; CI</li>
+            <li>Automated Perf Testing &amp; CI/CD</li>
             <li>LOD &amp; Asset QA Pipelines</li>
             <li>Procedural &amp; Synthetic Data</li>
-            <li>PyTorch / fastai, Local VLMs</li>
+            <li>PyTorch / fastai, Local LLMs</li>
           </ul>
         </div>
       </div>
@@ -645,10 +650,10 @@
             <h2 class="section-title">Contact</h2>
           </div>
           <p class="section-lede">
-            I'm looking for full-time or contract technical artist roles in games, XR, simulation, or 3D tooling. If your team could use help with pipelines, tools, or performance, send me an email or message on LinkedIn.
+            I'm looking for technical artist roles in games, XR, simulation, or other 3D tooling. If your team could use help with pipelines, tools, or performance, send me an email or message on LinkedIn.
           </p>
           <p class="archive-note">
-            If you want to see my much older 3D modeling, modding, and college work from 2009-2013, I kept it on the
+            If you want to see my much older 3D modeling, modding, and other work from 2009-2013, I keep it on the
             <a href="{{ '/archive/' | relative_url }}">archive page →</a>
           </p>
         </div>
