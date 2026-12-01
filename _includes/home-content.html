@@ -24,7 +24,7 @@
         {% for project in sorted_projects %}
           {% assign tag_list = project.tags | default: project.category | join: " " %}
           {% assign has_media = false %}
-          {% if project.media_type == "video" or project.media_type == "video_tabs" or project.media_type == "image" or project.media_type == "image_tabs" %}
+          {% if project.media_type == "video" or project.media_type == "video_tabs" or project.media_type == "image" or project.media_type == "image_tabs" or project.media_type == "youtube" %}
             {% assign has_media = true %}
           {% endif %}
 
@@ -96,6 +96,10 @@
                     {% endfor %}
                   </div>
                   <video src="{{ project.videos.first.src | relative_url }}" controls playsinline muted loop preload="metadata"></video>
+                </div>
+              {% elsif project.media_type == "youtube" and project.youtube_id %}
+                <div class="project-entry__media project-entry__media--embed">
+                  <iframe src="https://www.youtube-nocookie.com/embed/{{ project.youtube_id }}?rel=0" title="{{ project.media_caption | default: project.title | escape }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                 </div>
               {% elsif project.media_type == "image" and project.media %}
                 <div class="project-entry__media">
