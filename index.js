@@ -366,10 +366,58 @@ function setupChatBot() {
 
   if (!toggle || !chatWindow || !input || !messages) return;
 
+  const MARKED_CDN_URL = 'https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js';
+  let markedPromise = null;
+
+  const loadMarked = () => {
+    if (typeof marked !== 'undefined') return Promise.resolve(marked);
+    if (markedPromise) return markedPromise;
+
+    markedPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = MARKED_CDN_URL;
+      script.async = true;
+
+      const cleanup = () => {
+        clearTimeout(timer);
+        script.onload = null;
+        script.onerror = null;
+      };
+
+      const fail = (message) => {
+        cleanup();
+        markedPromise = null;
+        script.remove();
+        reject(new Error(message));
+      };
+
+      const timer = setTimeout(() => fail('Timed out loading marked'), 5000);
+
+      script.onload = () => {
+        cleanup();
+        if (typeof marked !== 'undefined') {
+          resolve(marked);
+        } else {
+          markedPromise = null;
+          reject(new Error('marked failed to initialize'));
+        }
+      };
+
+      script.onerror = () => fail('Failed to load marked');
+
+      document.head.appendChild(script);
+    });
+
+    return markedPromise;
+  };
+
   const setOpen = (isOpen) => {
     chatWindow.classList.toggle('active', isOpen);
     toggle.setAttribute('aria-expanded', String(isOpen));
-    if (isOpen) setTimeout(() => input.focus(), 120);
+    if (isOpen) {
+      loadMarked().catch(() => {});
+      setTimeout(() => input.focus(), 120);
+    }
   };
 
   toggle.addEventListener('click', () => setOpen(!chatWindow.classList.contains('active')));
@@ -377,13 +425,17 @@ function setupChatBot() {
 
   const handleSend = async () => {
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || input.disabled) return;
+
+    input.disabled = true;
+    if (send) send.disabled = true;
+
+    await loadMarked().catch(() => {});
 
     const userHtml = typeof marked !== 'undefined' ? marked.parse(text) : escapeHtml(text);
     messages.innerHTML += `<div class="message user-message">${userHtml}</div>`;
     input.value = '';
     messages.scrollTop = messages.scrollHeight;
-    input.disabled = true;
 
     const typingId = 'bot-typing-' + Date.now();
     messages.innerHTML += `<div id="${typingId}" class="message bot-message">Thinking…</div>`;
@@ -423,6 +475,7 @@ function setupChatBot() {
       messages.innerHTML += `<div class="message bot-message"><strong>Connection error:</strong> ${escapeHtml(error.message)}</div>`;
     } finally {
       input.disabled = false;
+      if (send) send.disabled = false;
       input.focus();
       messages.scrollTop = messages.scrollHeight;
     }
