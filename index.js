@@ -123,12 +123,22 @@ function setupImageTabs() {
   document.querySelectorAll('[data-image-tabs]').forEach((wrap) => {
     const tabs = Array.from(wrap.querySelectorAll('.media-tab[data-image-src]'));
     const stageBtn = wrap.querySelector('[data-image-stage]');
+    const webpSource = stageBtn?.querySelector('picture > source[type="image/webp"]');
     const imgEl = stageBtn?.querySelector('img');
     if (!tabs.length || !stageBtn || !imgEl) return;
 
     const images = tabs.map((tab) => ({
       src: tab.dataset.imageSrc,
+      fallbackSrc: tab.dataset.imageFallback || tab.dataset.imageSrc,
+      webpSrcset: tab.dataset.imageWebpSrcset || '',
+      srcset: tab.dataset.imageSrcset || '',
+      width: tab.dataset.imageWidth || '',
+      height: tab.dataset.imageHeight || '',
       caption: tab.dataset.imageCaption || ''
+    }));
+    const lightboxImages = images.map((img) => ({
+      src: img.src,
+      caption: img.caption
     }));
     let currentIndex = 0;
 
@@ -143,13 +153,36 @@ function setupImageTabs() {
           t.setAttribute('aria-selected', String(active));
         });
 
-        imgEl.src = images[idx].src;
-        imgEl.alt = images[idx].caption || imgEl.alt;
+        const next = images[idx];
+        if (webpSource) {
+          if (next.webpSrcset) {
+            webpSource.setAttribute('srcset', next.webpSrcset);
+          } else {
+            webpSource.removeAttribute('srcset');
+          }
+        }
+        imgEl.src = next.fallbackSrc;
+        if (next.srcset) {
+          imgEl.setAttribute('srcset', next.srcset);
+        } else {
+          imgEl.removeAttribute('srcset');
+        }
+        if (next.width) {
+          imgEl.setAttribute('width', next.width);
+        } else {
+          imgEl.removeAttribute('width');
+        }
+        if (next.height) {
+          imgEl.setAttribute('height', next.height);
+        } else {
+          imgEl.removeAttribute('height');
+        }
+        imgEl.alt = next.caption || imgEl.alt;
       });
     });
 
     stageBtn.addEventListener('click', () => {
-      openLightbox(images, currentIndex);
+      openLightbox(lightboxImages, currentIndex);
     });
   });
 }
@@ -190,11 +223,18 @@ function setupMeshShowcase() {
       const pills = panel.querySelectorAll('.step-pill');
       const slider = panel.querySelector('[data-ba-slider]');
       const singleWrap = panel.querySelector('.step-single');
+      const singleSource = singleWrap?.querySelector('picture > source[type="image/webp"]');
       const singleImg = singleWrap?.querySelector('img');
       const captionEl = panel.querySelector('[data-mesh-caption]');
       if (!pills.length || !slider || !singleWrap || !singleImg) return;
 
       const defaultCaption = captionEl ? captionEl.textContent : '';
+      const stepPills = Array.from(pills).filter((p) => p.dataset.stepSrc);
+      const stepImages = stepPills.map((p) => ({
+        src: p.dataset.stepSrc,
+        caption: p.dataset.stepNote || ''
+      }));
+      let currentStepIndex = 0;
 
       pills.forEach((pill) => {
         pill.addEventListener('click', () => {
@@ -207,7 +247,30 @@ function setupMeshShowcase() {
           } else {
             slider.hidden = true;
             singleWrap.hidden = false;
-            singleImg.src = pill.dataset.stepSrc;
+            currentStepIndex = Math.max(0, stepPills.indexOf(pill));
+            if (singleSource) {
+              if (pill.dataset.stepWebpSrcset) {
+                singleSource.setAttribute('srcset', pill.dataset.stepWebpSrcset);
+              } else {
+                singleSource.removeAttribute('srcset');
+              }
+            }
+            singleImg.src = pill.dataset.stepFallback || pill.dataset.stepSrc;
+            if (pill.dataset.stepSrcset) {
+              singleImg.setAttribute('srcset', pill.dataset.stepSrcset);
+            } else {
+              singleImg.removeAttribute('srcset');
+            }
+            if (pill.dataset.stepWidth) {
+              singleImg.setAttribute('width', pill.dataset.stepWidth);
+            } else {
+              singleImg.removeAttribute('width');
+            }
+            if (pill.dataset.stepHeight) {
+              singleImg.setAttribute('height', pill.dataset.stepHeight);
+            } else {
+              singleImg.removeAttribute('height');
+            }
             singleImg.alt = pill.dataset.stepNote || 'MeshOptimizer step';
             if (captionEl) captionEl.textContent = pill.dataset.stepNote || defaultCaption;
           }
@@ -215,13 +278,8 @@ function setupMeshShowcase() {
       });
 
       // Clicking the single step image opens all steps in lightbox
-      const stepImages = Array.from(pills)
-        .filter((p) => p.dataset.stepSrc)
-        .map((p) => ({ src: p.dataset.stepSrc, caption: p.dataset.stepNote || '' }));
-
       singleImg.addEventListener('click', () => {
-        const idx = Math.max(0, stepImages.findIndex((s) => singleImg.src.endsWith(s.src)));
-        if (stepImages.length) openLightbox(stepImages, idx);
+        if (stepImages.length) openLightbox(stepImages, currentStepIndex);
       });
     });
   });
