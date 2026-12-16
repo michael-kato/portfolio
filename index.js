@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupPlayableModal();
   setupLightboxTriggers();
   renderArtCards();
+  setupYouTubeFacades();
   setupBlogImages();
   setupModalHandlers();
   setupCopyButtons();
@@ -297,9 +298,9 @@ function renderArtCards() {
 
     let videoHtml = '';
     if (art.video) {
-      const embedUrl = getYouTubeEmbedUrl(art.video);
-      if (embedUrl) {
-        videoHtml += `<div class="art-video-container"><iframe src="${embedUrl}" title="${escapeHtml(art.title)}" frameborder="0" allowfullscreen loading="lazy"></iframe></div>`;
+      const videoId = getYouTubeId(art.video);
+      if (videoId) {
+        videoHtml += `<div class="art-video-container">${buildYouTubeFacadeHtml(videoId, art.title, art.poster || art.videoPoster)}</div>`;
       }
     }
 
@@ -582,17 +583,98 @@ function openLightbox(images, startIndex = 0) {
   if (!lightbox.open) lightbox.showModal();
 }
 
-function getYouTubeEmbedUrl(url) {
+/* ===== Click-to-Load YouTube Poster Facades ===== */
+function setupYouTubeFacades() {
+  document.querySelectorAll('[data-youtube-facade]').forEach((facade) => {
+    if (facade.dataset.youtubeReady === 'true') return;
+    const videoId = getYouTubeId(facade.dataset.youtubeId || facade.getAttribute('href'));
+    if (!videoId) return;
+
+    facade.dataset.youtubeReady = 'true';
+    facade.setAttribute('role', 'button');
+
+    const activate = () => {
+      const title = facade.dataset.youtubeTitle || facade.getAttribute('aria-label') || 'YouTube video';
+      const iframe = document.createElement('iframe');
+      iframe.src = getYouTubeEmbedUrl(videoId, { autoplay: true });
+      iframe.title = title;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      facade.replaceWith(iframe);
+      iframe.focus();
+    };
+
+    facade.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      activate();
+    });
+
+    facade.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        activate();
+      }
+    });
+  });
+}
+
+function getYouTubeId(url) {
   if (!url) return null;
   const regexPatterns = [
     /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/,
     /^([^"&?/\s]{11})$/
   ];
   for (const pattern of regexPatterns) {
-    const match = url.match(pattern);
-    if (match && match[1]) return `https://www.youtube.com/embed/${match[1]}`;
+    const match = String(url).trim().match(pattern);
+    if (match && match[1]) return match[1];
   }
-  return url;
+  return null;
+}
+
+function getYouTubeEmbedUrl(url, options = {}) {
+  if (!url) return null;
+  const videoId = getYouTubeId(url);
+  if (!videoId) return url;
+  const params = new URLSearchParams({ rel: '0' });
+  if (options.autoplay) params.set('autoplay', '1');
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+}
+
+function getYouTubeThumbnailUrl(videoId) {
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+}
+
+function buildYouTubeFacadeHtml(videoId, title, poster) {
+  const safeTitle = escapeHtml(title || 'YouTube video');
+  const posterSrc = escapeHtml(poster || getYouTubeThumbnailUrl(videoId));
+  return `
+    <a class="yt-facade"
+       href="https://www.youtube.com/watch?v=${videoId}"
+       target="_blank"
+       rel="noopener noreferrer"
+       data-youtube-facade
+       data-youtube-id="${videoId}"
+       data-youtube-title="${safeTitle}"
+       aria-label="Play video: ${safeTitle}">
+      <img class="yt-facade__poster"
+           src="${posterSrc}"
+           alt=""
+           loading="lazy"
+           decoding="async"
+           referrerpolicy="no-referrer">
+      <span class="yt-facade__scrim" aria-hidden="true"></span>
+      <span class="yt-facade__play" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.14v14l11-7-11-7z"/>
+        </svg>
+      </span>
+      <span class="yt-facade__meta" aria-hidden="true">
+        <span class="yt-facade__badge mono">YouTube</span>
+        <span class="yt-facade__title">${safeTitle}</span>
+      </span>
+    </a>`;
 }
 
 function normalizeImageData(images) {

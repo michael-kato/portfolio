@@ -647,10 +647,18 @@ html:has(dialog:modal) {
   display: block;
 }
 
-.project-entry__media--embed iframe {
+.project-entry__media--embed {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.project-entry__media--embed iframe,
+.project-entry__media--embed .yt-facade {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   border: 0;
 }
 
@@ -1378,12 +1386,141 @@ html:has(dialog:modal) {
 }
 
 .art-video-container iframe,
-.video-embed iframe {
+.video-embed iframe,
+.art-video-container .yt-facade,
+.video-embed .yt-facade {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* ===== Click-to-Load YouTube Poster Facade ===== */
+.yt-facade {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-inset);
+  color: var(--text-strong);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.yt-facade:hover {
+  color: var(--text-strong);
+}
+
+.yt-facade:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.yt-facade .yt-facade__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s var(--ease), opacity 0.25s var(--ease);
+}
+
+.yt-facade:hover .yt-facade__poster,
+.yt-facade:focus-visible .yt-facade__poster {
+  transform: scale(1.03);
+}
+
+.yt-facade__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at center, rgba(13, 14, 17, 0.12) 0%, rgba(13, 14, 17, 0.5) 100%),
+    linear-gradient(to top, rgba(13, 14, 17, 0.86) 0%, rgba(13, 14, 17, 0.22) 38%, rgba(13, 14, 17, 0.1) 100%);
+  pointer-events: none;
+}
+
+.yt-facade__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(13, 14, 17, 0.82);
+  color: var(--text-strong);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+  pointer-events: none;
+}
+
+.yt-facade__play svg {
+  width: 1.55rem;
+  height: 1.55rem;
+  margin-left: 2px;
+}
+
+.yt-facade:hover .yt-facade__play,
+.yt-facade:focus-visible .yt-facade__play {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.yt-facade__meta {
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  pointer-events: none;
+}
+
+.yt-facade__badge {
+  flex: none;
+  padding: 0.2rem 0.48rem;
+  border-radius: 3px;
+  background: rgba(13, 14, 17, 0.85);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.yt-facade__title {
+  color: var(--text-strong);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yt-facade .yt-facade__poster,
+  .yt-facade__play {
+    transition: none;
+  }
+
+  .yt-facade:hover .yt-facade__poster,
+  .yt-facade:focus-visible .yt-facade__poster {
+    transform: none;
+  }
+
+  .yt-facade:hover .yt-facade__play,
+  .yt-facade:focus-visible .yt-facade__play {
+    transform: translate(-50%, -50%);
+  }
 }
 
 .archive-reel {
