@@ -380,13 +380,20 @@ function setupChatBot() {
     if (!text) return;
 
     const userHtml = typeof marked !== 'undefined' ? marked.parse(text) : escapeHtml(text);
-    messages.innerHTML += `<div class="message user-message">${userHtml}</div>`;
+    const userBubble = document.createElement('div');
+    userBubble.className = 'message user-message';
+    userBubble.innerHTML = userHtml;
+    messages.appendChild(userBubble);
     input.value = '';
     messages.scrollTop = messages.scrollHeight;
     input.disabled = true;
 
     const typingId = 'bot-typing-' + Date.now();
-    messages.innerHTML += `<div id="${typingId}" class="message bot-message">Thinking…</div>`;
+    const botBubble = document.createElement('div');
+    botBubble.id = typingId;
+    botBubble.className = 'message bot-message';
+    botBubble.textContent = 'Thinking…';
+    messages.appendChild(botBubble);
     messages.scrollTop = messages.scrollHeight;
 
     try {
@@ -395,7 +402,10 @@ function setupChatBot() {
 
       const response = await fetch('https://portfolio-chat.mkato.workers.dev', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream, application/json'
+        },
         body: JSON.stringify({
           prompt: text,
           timestamp: new Date().toISOString(),
@@ -413,14 +423,85 @@ function setupChatBot() {
         throw new Error(errData.error || `Server Error (${response.status})`);
       }
 
-      const data = await response.json();
-      document.getElementById(typingId)?.remove();
-      const botReply = data.reply || "Try asking about Michael's work at Meta, Apple, or Sledgehammer.";
-      const botHtml = typeof marked !== 'undefined' ? marked.parse(botReply) : escapeHtml(botReply);
-      messages.innerHTML += `<div class="message bot-message">${botHtml}</div>`;
+      const contentType = response.headers.get('Content-Type') || '';
+      if (contentType.includes('text/event-stream') && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let fullReply = '';
+        let streamDone = false;
+
+        const processLine = (rawLine) => {
+          const line = rawLine.replace(/\r$/, '');
+          if (!line.startsWith('data:')) return;
+          const payload = line.slice(5).trim();
+          if (!payload) return;
+          if (payload === '[DONE]') {
+            streamDone = true;
+            return;
+          }
+          try {
+            const parsed = JSON.parse(payload);
+            if (typeof parsed?.response === 'string' && parsed.response.length > 0) {
+              fullReply += parsed.response;
+              botBubble.textContent = fullReply;
+              messages.scrollTop = messages.scrollHeight;
+            }
+          } catch (_) {
+            // Ignore malformed or partial SSE JSON fragments
+          }
+        };
+
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += typeof value === 'string' ? value : decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() ?? '';
+            for (const line of lines) {
+              processLine(line);
+              if (streamDone) break;
+            }
+            if (streamDone) {
+              await reader.cancel().catch(() => {});
+              break;
+            }
+          }
+
+          if (!streamDone) {
+            buffer += decoder.decode();
+            if (buffer) {
+              for (const line of buffer.split('\n')) {
+                processLine(line);
+                if (streamDone) break;
+              }
+            }
+          }
+        } finally {
+          reader.releaseLock();
+        }
+
+        const botReply = fullReply.trim() || "Try asking about Michael's work at Meta, Apple, or Sledgehammer.";
+        botBubble.innerHTML = typeof marked !== 'undefined' ? marked.parse(botReply) : escapeHtml(botReply);
+        botBubble.removeAttribute('id');
+        messages.scrollTop = messages.scrollHeight;
+      } else {
+        const data = await response.json();
+        document.getElementById(typingId)?.remove();
+        const botReply = data.reply || "Try asking about Michael's work at Meta, Apple, or Sledgehammer.";
+        const botHtml = typeof marked !== 'undefined' ? marked.parse(botReply) : escapeHtml(botReply);
+        const replyBubble = document.createElement('div');
+        replyBubble.className = 'message bot-message';
+        replyBubble.innerHTML = botHtml;
+        messages.appendChild(replyBubble);
+      }
     } catch (error) {
       document.getElementById(typingId)?.remove();
-      messages.innerHTML += `<div class="message bot-message"><strong>Connection error:</strong> ${escapeHtml(error.message)}</div>`;
+      const errBubble = document.createElement('div');
+      errBubble.className = 'message bot-message';
+      errBubble.innerHTML = `<strong>Connection error:</strong> ${escapeHtml(error.message)}`;
+      messages.appendChild(errBubble);
     } finally {
       input.disabled = false;
       input.focus();
