@@ -104,10 +104,16 @@
               {% elsif project.media_type == "image" and project.media %}
                 <div class="project-entry__media">
                   <button type="button" class="media-zoom-btn" data-lightbox-src="{{ project.media | relative_url }}" data-lightbox-caption="{{ project.media_caption | default: project.title | escape }}">
-                    <img src="{{ project.media | relative_url }}" alt="{{ project.media_alt | default: project.media_caption | default: project.title | escape }}" loading="lazy">
+                    <picture>
+                      {% if project.media_webp_srcset %}
+                        <source type="image/webp" srcset="{{ project.media_webp_srcset }}" sizes="(max-width: 960px) 100vw, 500px">
+                      {% endif %}
+                      <img src="{{ project.media_fallback | default: project.media | relative_url }}"{% if project.media_srcset %} srcset="{{ project.media_srcset }}" sizes="(max-width: 960px) 100vw, 500px"{% endif %}{% if project.media_width %} width="{{ project.media_width }}"{% endif %}{% if project.media_height %} height="{{ project.media_height }}"{% endif %} alt="{{ project.media_alt | default: project.media_caption | default: project.title | escape }}" loading="lazy" decoding="async">
+                    </picture>
                   </button>
                 </div>
               {% elsif project.media_type == "image_tabs" and project.images %}
+                {% assign first_img = project.images.first %}
                 <div class="project-entry__media project-entry__media--tabs project-entry__media--image-tabs" data-image-tabs>
                   <div class="media-tabs" role="tablist" aria-label="{{ project.title }} screenshots">
                     {% for img in project.images %}
@@ -116,13 +122,23 @@
                               role="tab"
                               aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
                               data-image-src="{{ img.src | relative_url }}"
+                              {% if img.fallback_src %}data-image-fallback="{{ img.fallback_src | relative_url }}"{% endif %}
+                              {% if img.webp_srcset %}data-image-webp-srcset="{{ img.webp_srcset }}"{% endif %}
+                              {% if img.srcset %}data-image-srcset="{{ img.srcset }}"{% endif %}
+                              {% if img.width %}data-image-width="{{ img.width }}"{% endif %}
+                              {% if img.height %}data-image-height="{{ img.height }}"{% endif %}
                               data-image-caption="{{ img.caption | default: img.label | escape }}">
                         {{ img.label }}
                       </button>
                     {% endfor %}
                   </div>
                   <button type="button" class="media-zoom-btn" data-image-stage aria-label="Expand {{ project.title }} screenshot">
-                    <img src="{{ project.images.first.src | relative_url }}" alt="{{ project.images.first.caption | default: project.title | escape }}" loading="lazy">
+                    <picture>
+                      {% if first_img.webp_srcset %}
+                        <source type="image/webp" srcset="{{ first_img.webp_srcset }}" sizes="(max-width: 960px) 100vw, 500px">
+                      {% endif %}
+                      <img src="{{ first_img.fallback_src | default: first_img.src | relative_url }}"{% if first_img.srcset %} srcset="{{ first_img.srcset }}" sizes="(max-width: 960px) 100vw, 500px"{% endif %}{% if first_img.width %} width="{{ first_img.width }}"{% endif %}{% if first_img.height %} height="{{ first_img.height }}"{% endif %} alt="{{ first_img.caption | default: project.title | escape }}" loading="lazy" decoding="async">
+                    </picture>
                   </button>
                 </div>
               {% endif %}
@@ -515,18 +531,24 @@
                 <div class="mesh-mode-toggle">
                   <div class="step-pills" role="group" aria-label="Redundant edge cleanup steps">
                     <button type="button" class="step-pill is-active" data-step-view="compare">Drag Before / After</button>
-                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_01.png' | relative_url }}" data-step-note="1 · Original dense planar grid and torus before running cleanup">1. Source</button>
-                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_02.png' | relative_url }}" data-step-note="2 · Redundant coplanar edges highlighted in orange (UV seams are skipped)">2. Detect</button>
-                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_03.png' | relative_url }}" data-step-note="3 · Redundant edges deleted without changing the silhouette">3. Delete</button>
-                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_04.png' | relative_url }}" data-step-note="4 · Greedy triangulation pass applied for cleaner LOD decimation">4. Triangulate</button>
+                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_01.png' | relative_url }}" data-step-fallback="{{ '/resources/delete_edges_01-820w.jpg' | relative_url }}" data-step-webp-srcset="{{ '/resources/delete_edges_01-820w.webp' | relative_url }} 820w, {{ '/resources/delete_edges_01-1287w.webp' | relative_url }} 1287w" data-step-srcset="{{ '/resources/delete_edges_01-820w.jpg' | relative_url }} 820w, {{ '/resources/delete_edges_01-1287w.jpg' | relative_url }} 1287w" data-step-width="1287" data-step-height="899" data-step-note="1 · Original dense planar grid and torus before running cleanup">1. Source</button>
+                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_02.png' | relative_url }}" data-step-fallback="{{ '/resources/delete_edges_02-820w.jpg' | relative_url }}" data-step-webp-srcset="{{ '/resources/delete_edges_02-820w.webp' | relative_url }} 820w, {{ '/resources/delete_edges_02-1287w.webp' | relative_url }} 1287w" data-step-srcset="{{ '/resources/delete_edges_02-820w.jpg' | relative_url }} 820w, {{ '/resources/delete_edges_02-1287w.jpg' | relative_url }} 1287w" data-step-width="1287" data-step-height="890" data-step-note="2 · Redundant coplanar edges highlighted in orange (UV seams are skipped)">2. Detect</button>
+                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_03.png' | relative_url }}" data-step-fallback="{{ '/resources/delete_edges_03-820w.jpg' | relative_url }}" data-step-webp-srcset="{{ '/resources/delete_edges_03-820w.webp' | relative_url }} 820w, {{ '/resources/delete_edges_03-1278w.webp' | relative_url }} 1278w" data-step-srcset="{{ '/resources/delete_edges_03-820w.jpg' | relative_url }} 820w, {{ '/resources/delete_edges_03-1278w.jpg' | relative_url }} 1278w" data-step-width="1278" data-step-height="890" data-step-note="3 · Redundant edges deleted without changing the silhouette">3. Delete</button>
+                    <button type="button" class="step-pill" data-step-src="{{ '/resources/delete_edges_04.png' | relative_url }}" data-step-fallback="{{ '/resources/delete_edges_04-820w.jpg' | relative_url }}" data-step-webp-srcset="{{ '/resources/delete_edges_04-820w.webp' | relative_url }} 820w, {{ '/resources/delete_edges_04-1286w.webp' | relative_url }} 1286w" data-step-srcset="{{ '/resources/delete_edges_04-820w.jpg' | relative_url }} 820w, {{ '/resources/delete_edges_04-1286w.jpg' | relative_url }} 1286w" data-step-width="1286" data-step-height="891" data-step-note="4 · Greedy triangulation pass applied for cleaner LOD decimation">4. Triangulate</button>
                   </div>
                 </div>
 
                 <div class="compare-stage" data-compare-stage>
                   <div class="ba-slider" data-ba-slider>
-                    <img class="ba-img ba-img--after" src="{{ '/resources/delete_edges_04.png' | relative_url }}" alt="After MeshOptimizer redundant edge removal and triangulation" loading="lazy">
+                    <picture>
+                      <source type="image/webp" srcset="{{ '/resources/delete_edges_04-820w.webp' | relative_url }} 820w, {{ '/resources/delete_edges_04-1286w.webp' | relative_url }} 1286w" sizes="(max-width: 960px) 100vw, 820px">
+                      <img class="ba-img ba-img--after" src="{{ '/resources/delete_edges_04-820w.jpg' | relative_url }}" srcset="{{ '/resources/delete_edges_04-820w.jpg' | relative_url }} 820w, {{ '/resources/delete_edges_04-1286w.jpg' | relative_url }} 1286w" sizes="(max-width: 960px) 100vw, 820px" width="1286" height="891" alt="After MeshOptimizer redundant edge removal and triangulation" loading="lazy" decoding="async">
+                    </picture>
                     <div class="ba-overlay">
-                      <img class="ba-img ba-img--before" src="{{ '/resources/delete_edges_01.png' | relative_url }}" alt="Before MeshOptimizer redundant edge removal" loading="lazy">
+                      <picture>
+                        <source type="image/webp" srcset="{{ '/resources/delete_edges_01-820w.webp' | relative_url }} 820w, {{ '/resources/delete_edges_01-1287w.webp' | relative_url }} 1287w" sizes="(max-width: 960px) 100vw, 820px">
+                        <img class="ba-img ba-img--before" src="{{ '/resources/delete_edges_01-820w.jpg' | relative_url }}" srcset="{{ '/resources/delete_edges_01-820w.jpg' | relative_url }} 820w, {{ '/resources/delete_edges_01-1287w.jpg' | relative_url }} 1287w" sizes="(max-width: 960px) 100vw, 820px" width="1287" height="899" alt="Before MeshOptimizer redundant edge removal" loading="lazy" decoding="async">
+                      </picture>
                     </div>
                     <span class="ba-badge ba-badge--before mono">Before</span>
                     <span class="ba-badge ba-badge--after mono">After</span>
@@ -536,7 +558,10 @@
                     <input type="range" class="ba-range" min="0" max="100" value="50" aria-label="Compare before and after redundant edge cleanup">
                   </div>
                   <div class="step-single" hidden>
-                    <img src="{{ '/resources/delete_edges_01.png' | relative_url }}" alt="MeshOptimizer step preview" loading="lazy">
+                    <picture>
+                      <source type="image/webp" srcset="{{ '/resources/delete_edges_01-820w.webp' | relative_url }} 820w, {{ '/resources/delete_edges_01-1287w.webp' | relative_url }} 1287w" sizes="(max-width: 960px) 100vw, 820px">
+                      <img src="{{ '/resources/delete_edges_01-820w.jpg' | relative_url }}" srcset="{{ '/resources/delete_edges_01-820w.jpg' | relative_url }} 820w, {{ '/resources/delete_edges_01-1287w.jpg' | relative_url }} 1287w" sizes="(max-width: 960px) 100vw, 820px" width="1287" height="899" alt="MeshOptimizer step preview" loading="lazy" decoding="async">
+                    </picture>
                   </div>
                 </div>
                 <p class="mesh-caption mono" data-mesh-caption>Drag the slider to compare the original mesh (left) vs. cleaned and triangulated result (right)</p>
@@ -547,17 +572,23 @@
                 <div class="mesh-mode-toggle">
                   <div class="step-pills" role="group" aria-label="Normal softening steps">
                     <button type="button" class="step-pill is-active" data-step-view="compare">Drag Before / After</button>
-                    <button type="button" class="step-pill" data-step-src="{{ '/resources/smooth_edges_01.png' | relative_url }}" data-step-note="1 · Solid wireframe = hard edges (which split vertices at render time)">1. Hard Edges</button>
-                    <button type="button" class="step-pill" data-step-src="{{ '/resources/smooth_edges_02.png' | relative_url }}" data-step-note="2 · Smoothable hard edges within angle tolerance highlighted in orange">2. Detect</button>
-                    <button type="button" class="step-pill" data-step-src="{{ '/resources/smooth_edges_03.png' | relative_url }}" data-step-note="3 · Dotted wireframe = soft edges, cutting unnecessary vertex splits (-1ms in some environments)">3. Softened</button>
+                    <button type="button" class="step-pill" data-step-src="{{ '/resources/smooth_edges_01.png' | relative_url }}" data-step-fallback="{{ '/resources/smooth_edges_01-720w.jpg' | relative_url }}" data-step-webp-srcset="{{ '/resources/smooth_edges_01-720w.webp' | relative_url }} 720w" data-step-srcset="{{ '/resources/smooth_edges_01-720w.jpg' | relative_url }} 720w" data-step-width="720" data-step-height="787" data-step-note="1 · Solid wireframe = hard edges (which split vertices at render time)">1. Hard Edges</button>
+                    <button type="button" class="step-pill" data-step-src="{{ '/resources/smooth_edges_02.png' | relative_url }}" data-step-fallback="{{ '/resources/smooth_edges_02-691w.jpg' | relative_url }}" data-step-webp-srcset="{{ '/resources/smooth_edges_02-691w.webp' | relative_url }} 691w" data-step-srcset="{{ '/resources/smooth_edges_02-691w.jpg' | relative_url }} 691w" data-step-width="691" data-step-height="770" data-step-note="2 · Smoothable hard edges within angle tolerance highlighted in orange">2. Detect</button>
+                    <button type="button" class="step-pill" data-step-src="{{ '/resources/smooth_edges_03.png' | relative_url }}" data-step-fallback="{{ '/resources/smooth_edges_03-697w.jpg' | relative_url }}" data-step-webp-srcset="{{ '/resources/smooth_edges_03-697w.webp' | relative_url }} 697w" data-step-srcset="{{ '/resources/smooth_edges_03-697w.jpg' | relative_url }} 697w" data-step-width="697" data-step-height="765" data-step-note="3 · Dotted wireframe = soft edges, cutting unnecessary vertex splits (-1ms in some environments)">3. Softened</button>
                   </div>
                 </div>
 
                 <div class="compare-stage compare-stage--compact" data-compare-stage>
                   <div class="ba-slider" data-ba-slider>
-                    <img class="ba-img ba-img--after" src="{{ '/resources/smooth_edges_03.png' | relative_url }}" alt="After MeshOptimizer hard edge softening" loading="lazy">
+                    <picture>
+                      <source type="image/webp" srcset="{{ '/resources/smooth_edges_03-697w.webp' | relative_url }} 697w" sizes="(max-width: 600px) 100vw, 544px">
+                      <img class="ba-img ba-img--after" src="{{ '/resources/smooth_edges_03-697w.jpg' | relative_url }}" srcset="{{ '/resources/smooth_edges_03-697w.jpg' | relative_url }} 697w" sizes="(max-width: 600px) 100vw, 544px" width="697" height="765" alt="After MeshOptimizer hard edge softening" loading="lazy" decoding="async">
+                    </picture>
                     <div class="ba-overlay">
-                      <img class="ba-img ba-img--before" src="{{ '/resources/smooth_edges_01.png' | relative_url }}" alt="Before MeshOptimizer hard edge softening" loading="lazy">
+                      <picture>
+                        <source type="image/webp" srcset="{{ '/resources/smooth_edges_01-720w.webp' | relative_url }} 720w" sizes="(max-width: 600px) 100vw, 544px">
+                        <img class="ba-img ba-img--before" src="{{ '/resources/smooth_edges_01-720w.jpg' | relative_url }}" srcset="{{ '/resources/smooth_edges_01-720w.jpg' | relative_url }} 720w" sizes="(max-width: 600px) 100vw, 544px" width="720" height="787" alt="Before MeshOptimizer hard edge softening" loading="lazy" decoding="async">
+                      </picture>
                     </div>
                     <span class="ba-badge ba-badge--before mono">Hard edges</span>
                     <span class="ba-badge ba-badge--after mono">Soft edges</span>
@@ -567,7 +598,10 @@
                     <input type="range" class="ba-range" min="0" max="100" value="50" aria-label="Compare before and after normal softening">
                   </div>
                   <div class="step-single" hidden>
-                    <img src="{{ '/resources/smooth_edges_01.png' | relative_url }}" alt="Normal softening step preview" loading="lazy">
+                    <picture>
+                      <source type="image/webp" srcset="{{ '/resources/smooth_edges_01-720w.webp' | relative_url }} 720w" sizes="(max-width: 600px) 100vw, 544px">
+                      <img src="{{ '/resources/smooth_edges_01-720w.jpg' | relative_url }}" srcset="{{ '/resources/smooth_edges_01-720w.jpg' | relative_url }} 720w" sizes="(max-width: 600px) 100vw, 544px" width="720" height="787" alt="Normal softening step preview" loading="lazy" decoding="async">
+                    </picture>
                   </div>
                 </div>
                 <p class="mesh-caption mono" data-mesh-caption>Drag the slider to compare solid hard edges (left) vs. softened normals (right)</p>
@@ -577,7 +611,10 @@
               <div class="mesh-panel" data-mesh-panel="triangulate" hidden>
                 <div class="compare-stage">
                   <button type="button" class="media-zoom-btn" data-lightbox-src="{{ '/resources/triangulation.png' | relative_url }}" data-lightbox-caption="Maya Default fan triangulation vs. MeshOptimizer greedy triangulation">
-                    <img src="{{ '/resources/triangulation.png' | relative_url }}" alt="Maya Default triangulation vs MeshOptimizer greedy triangulation" loading="lazy">
+                    <picture>
+                      <source type="image/webp" srcset="{{ '/resources/triangulation-820w.webp' | relative_url }} 820w, {{ '/resources/triangulation-1246w.webp' | relative_url }} 1246w" sizes="(max-width: 960px) 100vw, 820px">
+                      <img src="{{ '/resources/triangulation-820w.jpg' | relative_url }}" srcset="{{ '/resources/triangulation-820w.jpg' | relative_url }} 820w, {{ '/resources/triangulation-1246w.jpg' | relative_url }} 1246w" sizes="(max-width: 960px) 100vw, 820px" width="1246" height="524" alt="Maya Default triangulation vs MeshOptimizer greedy triangulation" loading="lazy" decoding="async">
+                    </picture>
                   </button>
                 </div>
                 <p class="mesh-caption mono">Maya default fan triangulation (left) vs. greedy triangulation (right). Click to zoom.</p>
