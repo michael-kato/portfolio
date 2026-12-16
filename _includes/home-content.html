@@ -80,7 +80,7 @@
 
               {% if project.media_type == "video" and project.media %}
                 <div class="project-entry__media{% if project.media_aspect == 'portrait' %} project-entry__media--portrait{% endif %}">
-                  <video src="{{ project.media | relative_url }}" controls playsinline muted loop preload="metadata"></video>
+                  <video src="{{ project.media | relative_url }}"{% if project.poster %} poster="{{ project.poster | relative_url }}"{% endif %} controls playsinline muted loop preload="none"></video>
                 </div>
               {% elsif project.media_type == "video_tabs" and project.videos %}
                 <div class="project-entry__media project-entry__media--tabs" data-video-tabs>
@@ -90,12 +90,13 @@
                               class="media-tab{% if forloop.first %} is-active{% endif %}"
                               role="tab"
                               aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
-                              data-video-src="{{ vid.src | relative_url }}">
+                              data-video-src="{{ vid.src | relative_url }}"{% if vid.poster %}
+                              data-video-poster="{{ vid.poster | relative_url }}"{% endif %}>
                         {{ vid.label }}
                       </button>
                     {% endfor %}
                   </div>
-                  <video src="{{ project.videos.first.src | relative_url }}" controls playsinline muted loop preload="metadata"></video>
+                  <video src="{{ project.videos.first.src | relative_url }}"{% if project.videos.first.poster %} poster="{{ project.videos.first.poster | relative_url }}"{% endif %} controls playsinline muted loop preload="none"></video>
                 </div>
               {% elsif project.media_type == "youtube" and project.youtube_id %}
                 <div class="project-entry__media project-entry__media--embed">
