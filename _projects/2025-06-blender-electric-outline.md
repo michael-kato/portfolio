@@ -8,6 +8,7 @@ tags:
 featured: true
 media_type: video
 media: /resources/electric_whale.mp4
+poster: /resources/posters/electric_whale.webp
 image_lightbox: /resources/geo_nodes.PNG
 image_lightbox_label: Inspect node graph
 stack:

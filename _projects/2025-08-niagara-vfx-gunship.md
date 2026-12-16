@@ -9,10 +9,13 @@ media_type: video_tabs
 videos:
   - label: Unity Gunship
     src: /resources/gunship.mp4
+    poster: /resources/posters/gunship.webp
   - label: Niagara Beam
     src: /resources/beam_vfx.mp4
+    poster: /resources/posters/beam_vfx.webp
   - label: Blaster VFX
     src: /resources/gun_updates.mp4
+    poster: /resources/posters/gun_updates.webp
 stack:
   - Unreal Engine 5
   - Niagara VFX
