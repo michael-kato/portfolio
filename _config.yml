@@ -41,3 +41,4 @@ exclude:
   - wrangler.toml
   - wrangler.analytics.toml
   - wrangler.comments.toml
+  - tests
