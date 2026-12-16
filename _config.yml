@@ -8,6 +8,11 @@ markdown: kramdown
 kramdown:
   input: GFM
 
+sass:
+  style: compressed
+
+style_version: "0c2f4a7aacee"
+
 collections:
   projects:
     output: false
