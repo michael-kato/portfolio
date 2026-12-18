@@ -1,0 +1,235 @@
+- id: art-escape-game
+  title: "Escape From Nuckinfutts Factory"
+  description: |
+    <p>Assets created for my Unity game "Escape from Nuckinfutts Factory" (2013). I created this as a solo project, so I modelled, textured, rigged, animated, scripted, did the VFX and lighting for everything in this project. It was quite the undertaking and even though it was never fully fleshed out, I'm still proud of what I was able to achieve solo while learning so many new concepts for the first time.</p>
+  video: "https://www.youtube.com/embed/UBwfiO89y6c"
+  images:
+    - thumb: /resources/archive/thumbs/UGUc4yz.webp
+      src: https://i.imgur.com/UGUc4yz.jpg
+      width: 530
+      height: 331
+      caption: "Factory room overview, hero shot."
+    - thumb: /resources/archive/thumbs/3lby5.webp
+      src: https://i.imgur.com/3lby5.jpg
+      width: 530
+      height: 331
+      caption: "Closeup of the crane, which was rigged and animated, part of the final boss fight"
+    - thumb: /resources/archive/thumbs/6nSUBCj.webp
+      src: https://i.imgur.com/6nSUBCj.jpg
+      width: 530
+      height: 331
+      caption: "Level 01, this is a recycling facility into which the player, a robot, is discarded."
+    - thumb: /resources/archive/thumbs/jMMIZtA.webp
+      src: https://i.imgur.com/jMMIZtA.png
+      width: 530
+      height: 331
+      caption: "Nuckinfutts at his workbench, assembling dastardly robots"
+    - thumb: /resources/archive/thumbs/UlNQaO3.webp
+      src: https://i.imgur.com/UlNQaO3.jpg
+      width: 530
+      height: 331
+      caption: "Boss fight room, showing the fire traps in the ground"
+    - thumb: /resources/archive/thumbs/lOccZy0.webp
+      src: https://i.imgur.com/lOccZy0.jpg
+      width: 530
+      height: 331
+      caption: "Boss fight room, showing the crusher traps in the ceiling"
+    - thumb: /resources/archive/thumbs/PmVOx.webp
+      src: https://i.imgur.com/PmVOx.jpg
+      width: 530
+      height: 331
+      caption: "Corridors"
+    - thumb: /resources/archive/thumbs/hGK34.webp
+      src: https://i.imgur.com/hGK34.jpg
+      width: 530
+      height: 331
+      caption: "Corridors to the boss fight room"
+    - thumb: /resources/archive/thumbs/woft3Rd.webp
+      src: https://i.imgur.com/woft3Rd.png
+      width: 530
+      height: 331
+      caption: "Nuckinfutts rigged"
+
+- id: art-mod-props
+  title: "Half-Life 2 Mod Props"
+  description: |
+    <p>A collection of props created for the Half-Life 2 mod "No More Room in Hell" (2012) modeled in Softimage XSI. Was done in the Source engine and was my first time collaborating within a team.</p>
+  images:
+    - thumb: /resources/archive/thumbs/DYKhtLU.webp
+      src: https://i.imgur.com/DYKhtLU.jpg
+      width: 530
+      height: 331
+      caption: "Collage of props"
+    - thumb: /resources/archive/thumbs/vzDNH.webp
+      src: https://i.imgur.com/vzDNH.png
+      width: 530
+      height: 331
+      caption: "Lexus IS 300"
+    - thumb: /resources/archive/thumbs/fkiQQ.webp
+      src: https://i.imgur.com/fkiQQ.png
+      width: 530
+      height: 331
+      caption: "Crashed version"
+    - thumb: /resources/archive/thumbs/9p3N6.webp
+      src: https://i.imgur.com/9p3N6.jpg
+      width: 530
+      height: 331
+      caption: "Color variant in-engine"
+    - thumb: /resources/archive/thumbs/bTzPY.webp
+      src: https://i.imgur.com/bTzPY.png
+      width: 530
+      height: 331
+      caption: "Hydrant!"
+    - thumb: /resources/archive/thumbs/4QiuN.webp
+      src: https://i.imgur.com/4QiuN.jpg
+      width: 530
+      height: 331
+      caption: "Popcorn!"
+    - thumb: /resources/archive/thumbs/f2njW.webp
+      src: https://i.imgur.com/f2njW.png
+      width: 530
+      height: 331
+      caption: "Smaller variant of the shelves"
+    - thumb: /resources/archive/thumbs/bs6Bc.webp
+      src: https://i.imgur.com/bs6Bc.png
+      width: 530
+      height: 331
+      caption: "Let there be floodlight!"
+    - thumb: /resources/archive/thumbs/pcnr7.webp
+      src: https://i.imgur.com/pcnr7.png
+      width: 530
+      height: 331
+      caption: "Basic hand truck"
+    - thumb: /resources/archive/thumbs/1gRU6.webp
+      src: https://i.imgur.com/1gRU6.png
+      width: 530
+      height: 331
+      caption: "My biggest fan!"
+
+- id: art-school-work
+  title: "College Work"
+  description: |
+    <p>Various projects from my time at The Art Institute of Sunnyvale (2010-2013). I wish I still had the source files for these, most of my best work from this time was lost due to hard drive failures and network wipes (and the school closing). Massive bummer.</p>
+  images:
+    - thumb: /resources/archive/thumbs/DClkapV.webp
+      src: https://i.imgur.com/DClkapV.jpg
+      width: 530
+      height: 331
+      caption: "Kitchen render in Maya using mental ray"
+    - thumb: /resources/archive/thumbs/nhb5Um2.webp
+      src: https://i.imgur.com/nhb5Um2.jpg
+      width: 530
+      height: 331
+      caption: "Kitchen render 2"
+    - thumb: /resources/archive/thumbs/R6wXnNE.webp
+      src: https://i.imgur.com/R6wXnNE.png
+      width: 530
+      height: 331
+      caption: "ZBrush tactical glove"
+    - thumb: /resources/archive/thumbs/n6MVQ2g.webp
+      src: https://i.imgur.com/n6MVQ2g.jpg
+      width: 530
+      height: 331
+      caption: "AK-74"
+    - thumb: /resources/archive/thumbs/0mRUG.webp
+      src: https://i.imgur.com/0mRUG.png
+      width: 530
+      height: 331
+      caption: "Soviet 2s7 Pion"
+    - thumb: /resources/archive/thumbs/lWwi2.webp
+      src: https://i.imgur.com/lWwi2.png
+      width: 530
+      height: 331
+      caption: "Soviet 2s7 Pion"
+    - thumb: /resources/archive/thumbs/bMGks.webp
+      src: https://i.imgur.com/bMGks.jpg
+      width: 530
+      height: 331
+      caption: "Test chamber from Portal 2. The finished version was lost."
+    - thumb: /resources/archive/thumbs/0OXOc92.webp
+      src: https://i.imgur.com/0OXOc92.png
+      width: 530
+      height: 331
+      caption: "Lizard King."
+    - thumb: /resources/archive/thumbs/JmRB0.webp
+      src: https://i.imgur.com/JmRB0.jpg
+      width: 530
+      height: 331
+      caption: "Character from Star Wars: Clone Wars. I modeled, textured, rigged, and animated this character but the files are lost."
+
+- id: art-personal
+  title: "Misc Personal Work"
+  description: |
+    <p>Creative explorations and fun projects I've worked on in my spare time. (2009-2012)</p>
+    <p>Also includes models created for a speed modelling competition I used to run on Interlopers.net. Usually a 2-hour time limit.</p>
+  images:
+    - thumb: /resources/archive/thumbs/AKTrC.webp
+      src: https://i.imgur.com/AKTrC.png
+      width: 530
+      height: 331
+      caption: "Recreation of a Caldari Caracal from EVE: Online. My first high-poly model!"
+    - thumb: /resources/archive/thumbs/zcL8d.webp
+      src: https://i.imgur.com/zcL8d.png
+      width: 530
+      height: 331
+      caption: "Inspired by Silent Hill 3"
+    - thumb: /resources/archive/thumbs/xSTlO.webp
+      src: https://i.imgur.com/xSTlO.jpg
+      width: 530
+      height: 331
+      caption: "Half-Life 2 mapping competition entry"
+    - thumb: /resources/archive/thumbs/gS3Ak.webp
+      src: https://i.imgur.com/gS3Ak.jpg
+      width: 530
+      height: 331
+      caption: "Half-Life 2 mapping competition entry"
+    - thumb: /resources/archive/thumbs/7RAEA.webp
+      src: https://i.imgur.com/7RAEA.png
+      width: 530
+      height: 331
+      caption: "Vista building for an HL2 mod"
+    - thumb: /resources/archive/thumbs/tiUt0.webp
+      src: https://i.imgur.com/tiUt0.png
+      width: 530
+      height: 331
+      caption: "Faithfully low-poly Conker."
+    - thumb: /resources/archive/thumbs/fkg1b.webp
+      src: https://i.imgur.com/fkg1b.png
+      width: 530
+      height: 331
+      caption: "Texture"
+    - thumb: /resources/archive/thumbs/xkucH.webp
+      src: https://i.imgur.com/xkucH.jpg
+      width: 530
+      height: 331
+      caption: "Garage"
+    - thumb: /resources/archive/thumbs/dHQ1c.webp
+      src: https://i.imgur.com/dHQ1c.png
+      width: 530
+      height: 331
+      caption: "Still trying to get this added to Google Maps..."
+    - thumb: /resources/archive/thumbs/YJjhJ.webp
+      src: https://i.imgur.com/YJjhJ.png
+      width: 530
+      height: 331
+      caption: "Just some trash"
+    - thumb: /resources/archive/thumbs/NJVA8.webp
+      src: https://i.imgur.com/NJVA8.png
+      width: 530
+      height: 331
+      caption: "Giant person headphones"
+    - thumb: /resources/archive/thumbs/UVkBb.webp
+      src: https://i.imgur.com/UVkBb.png
+      width: 530
+      height: 331
+      caption: "I was in this office a lot as a child"
+    - thumb: /resources/archive/thumbs/bP6i3.webp
+      src: https://i.imgur.com/bP6i3.jpg
+      width: 530
+      height: 331
+      caption: "Learning 3ds Max"
+    - thumb: /resources/archive/thumbs/QcLAR.webp
+      src: https://i.imgur.com/QcLAR.png
+      width: 530
+      height: 331
+      caption: "Wonky fireplace"

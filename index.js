@@ -16,21 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
   setupMeshShowcase();
   setupPlayableModal();
   setupLightboxTriggers();
-  renderArtCards();
+  setupArchiveGallery();
   setupBlogImages();
   setupModalHandlers();
   setupCopyButtons();
   setupChatBot();
   setupComments();
 });
-
-function getArtData() {
-  const data = window.artData || {};
-  if (typeof data === 'string') {
-    try { return JSON.parse(atob(data)); } catch (e) { return {}; }
-  }
-  return data;
-}
 
 /* ===== Clean URL Variant Support (/programming/) ===== */
 const portfolioVariants = {
@@ -271,54 +263,27 @@ function setupLightboxTriggers() {
   });
 }
 
-/* ===== Archive Page Art Cards ===== */
-function renderArtCards() {
-  const artItems = document.querySelectorAll('.art-item');
-  const data = getArtData();
-  if (!artItems.length || Object.keys(data).length === 0) return;
+/* ===== Archive Page Gallery Lightbox ===== */
+function setupArchiveGallery() {
+  const artGrid = document.querySelector('.art-grid');
+  if (!artGrid) return;
 
-  artItems.forEach((item) => {
-    const art = data[item.id];
-    if (!art) return;
+  artGrid.addEventListener('click', (e) => {
+    const trigger = e.target.closest('.art-image-container[data-full-src]');
+    if (!trigger) return;
 
-    const processedImages = normalizeImageData(art.images);
-    let imagesHtml = '';
-    if (processedImages.length > 0) {
-      imagesHtml += `<div class="art-images">`;
-      processedImages.forEach((img, idx) => {
-        imagesHtml += `
-          <button type="button" class="art-image-container" data-index="${idx}">
-            <span class="art-image-frame"><img src="${img.src}" alt="${escapeHtml(img.caption || art.title)}" class="art-image" loading="lazy" referrerpolicy="no-referrer"></span>
-            ${img.caption ? `<span class="art-image-caption">${escapeHtml(img.caption)}</span>` : ''}
-          </button>`;
-      });
-      imagesHtml += `</div>`;
+    const section = trigger.closest('.art-item');
+    if (!section) return;
+
+    const triggers = Array.from(section.querySelectorAll('.art-image-container[data-full-src]'));
+    const images = triggers.map((btn) => ({
+      src: btn.dataset.fullSrc,
+      caption: btn.dataset.caption || ''
+    }));
+    const index = triggers.indexOf(trigger);
+    if (images.length && index >= 0) {
+      openLightbox(images, index);
     }
-
-    let videoHtml = '';
-    if (art.video) {
-      const embedUrl = getYouTubeEmbedUrl(art.video);
-      if (embedUrl) {
-        videoHtml += `<div class="art-video-container"><iframe src="${embedUrl}" title="${escapeHtml(art.title)}" frameborder="0" allowfullscreen loading="lazy"></iframe></div>`;
-      }
-    }
-
-    item.innerHTML = `
-      <div class="art-card">
-        <h2 class="art-header">${escapeHtml(art.title)}</h2>
-        <div class="art-body">
-          ${art.description || ''}
-          ${imagesHtml}
-          ${videoHtml}
-        </div>
-      </div>`;
-
-    item.querySelectorAll('.art-image-container').forEach((imgContainer) => {
-      imgContainer.addEventListener('click', () => {
-        const index = parseInt(imgContainer.dataset.index, 10) || 0;
-        openLightbox(processedImages, index);
-      });
-    });
   });
 }
 
@@ -580,24 +545,6 @@ function openLightbox(images, startIndex = 0) {
 
   updateLightbox();
   if (!lightbox.open) lightbox.showModal();
-}
-
-function getYouTubeEmbedUrl(url) {
-  if (!url) return null;
-  const regexPatterns = [
-    /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/,
-    /^([^"&?/\s]{11})$/
-  ];
-  for (const pattern of regexPatterns) {
-    const match = url.match(pattern);
-    if (match && match[1]) return `https://www.youtube.com/embed/${match[1]}`;
-  }
-  return url;
-}
-
-function normalizeImageData(images) {
-  if (!images) return [];
-  return images.map((img) => (typeof img === 'string' ? { src: img, caption: '' } : img));
 }
 
 function escapeHtml(unsafe) {
