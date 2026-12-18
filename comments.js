@@ -20,7 +20,7 @@ async function verifyTurnstile(env, token, remoteip) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
@@ -66,7 +66,9 @@ export default {
 
         // Email Notification Logic
         // You can use Resend, Mailgun, or Cloudflare's Email Routing if configured
-        await this.sendNotification(env, { slug, author, text, sessionHash });
+        if (typeof ctx?.waitUntil === 'function') {
+          ctx.waitUntil(this.sendNotification(env, { slug, author, text, sessionHash }));
+        }
 
         return Response.json({ success: true }, { headers: corsHeaders });
       }
@@ -81,32 +83,37 @@ export default {
   },
 
   async sendNotification(env, comment) {
-    if (!env.EMAIL_API_KEY) {
-      console.warn("EMAIL_API_KEY is not defined. Skipping email notification.");
+    if (!env.EMAIL_API_KEY || !env.NOTIFICATION_EMAIL) {
+      console.warn("EMAIL_API_KEY or NOTIFICATION_EMAIL is not defined. Skipping email notification.");
       return;
     }
 
     console.log(`Attempting to send email notification for post: ${comment.slug}`);
     // Example using Resend API to send a notification
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${env.EMAIL_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from: 'Portfolio <contact@michaelkato.work>',
-        to: env.NOTIFICATION_EMAIL,
-        subject: `New Comment from ID: ${comment.sessionHash}]`,
-        text: `${comment.slug}\n\nFrom: ${comment.author}\n\n${comment.text}`
-      })
-    });
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${env.EMAIL_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        signal: AbortSignal.timeout(10_000),
+        body: JSON.stringify({
+          from: 'Portfolio <contact@michaelkato.work>',
+          to: env.NOTIFICATION_EMAIL,
+          subject: `New Comment from ID: ${comment.sessionHash}]`,
+          text: `${comment.slug}\n\nFrom: ${comment.author}\n\n${comment.text}`
+        })
+      });
 
-    if (response.ok) {
-      console.log("Email notification sent successfully.");
-    } else {
-      const errorText = await response.text();
-      console.error(`Failed to send email. Status: ${response.status}, Response: ${errorText}`);
+      if (response.ok) {
+        console.log("Email notification sent successfully.");
+      } else {
+        const errorText = await response.text();
+        console.error(`Failed to send email. Status: ${response.status}, Response: ${errorText}`);
+      }
+    } catch (err) {
+      console.error(`Error sending email notification: ${err?.message || err}`, err);
     }
   }
 };
