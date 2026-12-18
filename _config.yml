@@ -37,6 +37,7 @@ exclude:
   - analytics-worker.js
   - chat.js
   - comments.js
+  - comments.test.mjs
   - schema.sql
   - wrangler.toml
   - wrangler.analytics.toml
