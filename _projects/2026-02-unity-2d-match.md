@@ -16,5 +16,5 @@ stack:
   - Shader Graph
   - Shuriken VFX
   - IK
-summary: "I built this to refresh my Unity knowledge and try 2D for the first time, focusing mostly on game feel and 'juice'. The tentacles use a chain of IK targets to idle and seek out loot drops, the dissolve, fog swirl, and god rays are custom Shader Graph shaders, and the card flips originally used a state machine until I realized it had way more overhead than it was worth for a couple states and rewrote them in plain C#."
+summary: "I built this to refresh my Unity knowledge and try 2D for the first time, focusing mostly on game feel and the concept of 'juice'. The tentacles use a chain of IK targets to seek out loot drops. The dissolve, fog swirl, and god rays are custom Shader Graph shaders, and the card flips used a state machine which was sprisingly expensive on an old phone, so I rewrote them in plain C#."
 ---
