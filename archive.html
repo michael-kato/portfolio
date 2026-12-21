@@ -11,10 +11,31 @@ body_page: archive
 <section class="section">
   <div class="container">
     <div class="art-grid">
-      <div class="art-item" id="art-escape-game"></div>
-      <div class="art-item" id="art-mod-props"></div>
-      <div class="art-item" id="art-school-work"></div>
-      <div class="art-item" id="art-personal"></div>
+      {% for section in site.data.archive %}
+      <div class="art-item" id="{{ section.id }}">
+        <div class="art-card">
+          <h2 class="art-header">{{ section.title | escape }}</h2>
+          <div class="art-body">
+            {{ section.description }}
+            {% if section.images and section.images.size > 0 %}
+            <div class="art-images">
+              {% for img in section.images %}
+              <button type="button" class="art-image-container" data-index="{{ forloop.index0 }}" data-full-src="{{ img.src | escape }}" data-caption="{{ img.caption | escape }}">
+                <span class="art-image-frame"><img src="{{ img.thumb | relative_url }}" alt="{{ img.caption | default: section.title | escape }}" class="art-image" width="{{ img.width }}" height="{{ img.height }}" loading="lazy" decoding="async"></span>
+                {% if img.caption and img.caption != "" %}<span class="art-image-caption">{{ img.caption | escape }}</span>{% endif %}
+              </button>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% if section.video and section.video != "" %}
+            <div class="art-video-container">
+              <iframe src="{{ section.video | escape }}" title="{{ section.title | escape }}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
     </div>
 
     <div class="archive-reel">
