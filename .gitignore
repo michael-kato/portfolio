@@ -7,3 +7,4 @@ _site/
 .codex
 .wrangler/
 dev.vars
+_data/assets.yml
