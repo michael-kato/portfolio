@@ -101,6 +101,7 @@ function setupVideoTabs() {
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
         const src = tab.dataset.videoSrc;
+        const poster = tab.dataset.videoPoster;
         if (!src || video.getAttribute('src') === src) return;
 
         tabs.forEach((t) => {
@@ -110,6 +111,11 @@ function setupVideoTabs() {
         });
 
         video.pause();
+        if (poster) {
+          video.setAttribute('poster', poster);
+        } else {
+          video.removeAttribute('poster');
+        }
         video.setAttribute('src', src);
         video.load();
         video.play().catch(() => {});

@@ -8,6 +8,7 @@ featured: true
 repo: https://github.com/michael-kato/2d_games
 media_type: video
 media: /resources/2d_game_03.mp4
+poster: /resources/posters/2d_game_03.webp
 media_aspect: portrait
 playable: /resources/match2/index.html
 stack:
