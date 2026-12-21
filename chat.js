@@ -51,13 +51,16 @@ export default {
       });
     }
 
+    const acceptHeader = request.headers.get("Accept") || "";
+    const wantsStream = acceptHeader.includes("text/event-stream");
+
     // Workers AI models, tried in order
     const modelsToTry = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-scout-17b-16e-instruct"];
     let lastError = null;
 
     for (const currentModel of modelsToTry) {
       try {
-        const result = await env.AI.run(currentModel, {
+        const aiParams = {
           messages: [
             {
               role: "system",
@@ -92,23 +95,39 @@ export default {
           ],
           temperature: 0.3,
           max_tokens: 700
-        });
+        };
+
+        if (wantsStream) {
+          aiParams.stream = true;
+        }
+
+        const result = await env.AI.run(currentModel, aiParams);
+
+        if (wantsStream) {
+          if (result && typeof result.tee === "function") {
+            const [clientStream, logStream] = result.tee();
+
+            ctx.waitUntil(
+              consumeLogStreamAndLog(logStream, env, { prompt, currentModel, sessionHash })
+            );
+
+            return new Response(clientStream, {
+              status: 200,
+              headers: {
+                ...corsHeaders,
+                'Content-Type': 'text/event-stream',
+                'Cache-Control': 'no-cache'
+              }
+            });
+          }
+
+          lastError = `Invalid stream response from ${currentModel}`;
+          continue;
+        }
 
         const reply = typeof result?.response === "string" ? result.response.trim() : "";
         if (reply) {
-          if (env.DB) {
-            ctx.waitUntil(
-              env.DB.prepare(
-                "INSERT INTO chat_logs (prompt, reply, model) VALUES (?, ?, ?)"
-              )
-                .bind(prompt, reply, currentModel)
-                .run()
-                .catch(err => console.error(`[D1 Error] Failed to log chat: ${err.message}`))
-            );
-          } else {
-            console.error("D1 Binding 'DB' not found.");
-          }
-
+          ctx.waitUntil(recordChatLog(env, { prompt, reply, currentModel }));
           ctx.waitUntil(sendNotification(env, { prompt, reply, currentModel, sessionHash }));
 
           return new Response(JSON.stringify({ reply, modelUsed: currentModel }), {
@@ -130,6 +149,86 @@ export default {
     });
   }
 };
+
+async function recordChatLog(env, { prompt, reply, currentModel }) {
+  if (env.DB) {
+    await env.DB.prepare(
+      "INSERT INTO chat_logs (prompt, reply, model) VALUES (?, ?, ?)"
+    )
+      .bind(prompt, reply, currentModel)
+      .run()
+      .catch(err => console.error(`[D1 Error] Failed to log chat: ${err.message}`));
+  } else {
+    console.error("D1 Binding 'DB' not found.");
+  }
+}
+
+async function consumeLogStreamAndLog(logStream, env, { prompt, currentModel, sessionHash }) {
+  const reader = logStream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let fullReply = "";
+  let doneMarkerSeen = false;
+
+  const processLine = (rawLine) => {
+    const line = rawLine.replace(/\r$/, "");
+    if (!line.startsWith("data:")) return;
+    const payload = line.slice(5).trim();
+    if (!payload) return;
+    if (payload === "[DONE]") {
+      doneMarkerSeen = true;
+      return;
+    }
+    try {
+      const parsed = JSON.parse(payload);
+      if (typeof parsed?.response === "string") {
+        fullReply += parsed.response;
+      }
+    } catch (_) {
+      // Ignore malformed or non-JSON SSE fragments
+    }
+  };
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += typeof value === "string" ? value : decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        processLine(line);
+        if (doneMarkerSeen) break;
+      }
+      if (doneMarkerSeen) {
+        await reader.cancel().catch(() => {});
+        break;
+      }
+    }
+
+    if (!doneMarkerSeen) {
+      buffer += decoder.decode();
+      if (buffer) {
+        for (const line of buffer.split("\n")) {
+          processLine(line);
+          if (doneMarkerSeen) break;
+        }
+      }
+    }
+
+    const reply = fullReply.trim();
+    if (reply) {
+      await Promise.allSettled([
+        recordChatLog(env, { prompt, reply, currentModel }),
+        sendNotification(env, { prompt, reply, currentModel, sessionHash })
+      ]);
+    }
+  } catch (err) {
+    console.error(`[Stream Log Error] Failed to process logStream: ${err.message}`);
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 async function sendNotification(env, data) {
   if (!env.EMAIL_API_KEY || !env.NOTIFICATION_EMAIL) return;
