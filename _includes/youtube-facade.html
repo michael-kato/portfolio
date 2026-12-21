@@ -1,0 +1,36 @@
+{% assign yt_id = include.youtube_id | strip %}
+{% assign yt_title = include.title | default: "YouTube video" %}
+{% if include.poster and include.poster != "" %}
+  {% if include.poster contains "://" %}
+    {% assign yt_poster = include.poster %}
+  {% else %}
+    {% assign yt_poster = include.poster | relative_url %}
+  {% endif %}
+{% else %}
+  {% assign yt_poster = "https://i.ytimg.com/vi/" | append: yt_id | append: "/hqdefault.jpg" %}
+{% endif %}
+<a class="yt-facade"
+   href="https://www.youtube.com/watch?v={{ yt_id }}"
+   target="_blank"
+   rel="noopener noreferrer"
+   data-youtube-facade
+   data-youtube-id="{{ yt_id }}"
+   data-youtube-title="{{ yt_title | escape }}"
+   aria-label="Play video: {{ yt_title | escape }}">
+  <img class="yt-facade__poster"
+       src="{{ yt_poster }}"
+       alt=""
+       loading="lazy"
+       decoding="async"
+       referrerpolicy="no-referrer">
+  <span class="yt-facade__scrim" aria-hidden="true"></span>
+  <span class="yt-facade__play" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+      <path d="M8 5.14v14l11-7-11-7z"/>
+    </svg>
+  </span>
+  <span class="yt-facade__meta" aria-hidden="true">
+    <span class="yt-facade__badge mono">YouTube</span>
+    <span class="yt-facade__title">{{ yt_title | escape }}</span>
+  </span>
+</a>

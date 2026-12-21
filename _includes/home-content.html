@@ -98,8 +98,10 @@
                   <video src="{{ project.videos.first.src | relative_url }}" controls playsinline muted loop preload="metadata"></video>
                 </div>
               {% elsif project.media_type == "youtube" and project.youtube_id %}
+                {% assign yt_title = project.media_caption | default: project.title %}
+                {% assign yt_poster = project.poster | default: project.youtube_poster | default: project.media_poster %}
                 <div class="project-entry__media project-entry__media--embed">
-                  <iframe src="https://www.youtube-nocookie.com/embed/{{ project.youtube_id }}?rel=0" title="{{ project.media_caption | default: project.title | escape }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                  {% include youtube-facade.html youtube_id=project.youtube_id title=yt_title poster=yt_poster %}
                 </div>
               {% elsif project.media_type == "image" and project.media %}
                 <div class="project-entry__media">
